@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
 import {
   Loader, Search, Star, Play, Pause, Square, X, Save, AlertCircle,
   Settings2, ChevronDown, ChevronUp, ChevronsUpDown, Filter, Check,
@@ -140,7 +141,13 @@ export function LibraryBrowse() {
   const [sort, setSort] = useState<ColumnId>('created_at');
   const [order, setOrder] = useState<'asc' | 'desc'>('desc');
   const [offset, setOffset] = useState(0);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  // `?media=<id>` opens that clip's details straight away (the Broadcast Log
+  // links here). Anything that is not a clip id is ignored.
+  const [searchParams] = useSearchParams();
+  const [selectedId, setSelectedId] = useState<number | null>(() => {
+    const requested = searchParams.get('media') ?? '';
+    return /^[1-9]\d*$/.test(requested) ? Number(requested) : null;
+  });
   const [playingId, setPlayingId] = useState<number | null>(null);
   const [visibleCols, setVisibleCols] = useState<Set<ColumnId>>(() => loadVisibleCols('all'));
   const [selection, setSelection] = useState<Set<number>>(new Set());

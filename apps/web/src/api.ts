@@ -1684,3 +1684,23 @@ export function downloadRecordingArchive(files: RecordingRef[], onError: (messag
   form.submit();
   form.remove();
 }
+
+// ─── Reports → Broadcast Log ─────────────────────────────────────────────────
+
+import type { BroadcastLogQueryInput, BroadcastLogResponse } from '@soono/shared';
+
+// The query string both the page and the CSV link send; empty values left out.
+function broadcastLogQueryString(query: BroadcastLogQueryInput): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value != null && value !== '') params.set(key, String(value));
+  }
+  return params.toString();
+}
+
+export const fetchBroadcastLog = (query: BroadcastLogQueryInput) =>
+  apiFetch<BroadcastLogResponse>(`/reports/broadcast-log?${broadcastLogQueryString(query)}`);
+
+// A plain link: the browser downloads the file itself.
+export const broadcastLogCsvUrl = (query: BroadcastLogQueryInput): string =>
+  `${API_BASE}/reports/broadcast-log.csv?${broadcastLogQueryString(query)}`;

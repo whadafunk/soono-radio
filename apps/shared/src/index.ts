@@ -12,3 +12,4 @@ export * from './localDate.js';
 export * from './timeZone.js';
 export * from './schemas/recordings.js';
 export * from './recordingFilters.js';
+export * from './schemas/broadcastLog.js';

@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
 import { ComingSoon } from '../ComingSoon';
+import { BroadcastLogTab } from './BroadcastLogTab';
 import { RecordingsTab } from './RecordingsTab';
 
 const TABS = [
@@ -9,9 +10,9 @@ const TABS = [
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
-// Reports: proof of what the station broadcast. Recordings is built; the
-// other two tabs wait for the broadcast-journal requirements
-// (docs/reports-recordings-design.md).
+// Reports: proof of what the station broadcast. Recordings
+// (docs/reports-recordings-design.md) and the Broadcast Log
+// (docs/reports-broadcast-log-design.md) are built; Campaigns is still to come.
 export function ReportsPage() {
   const [params, setParams] = useSearchParams();
   const requested = params.get('tab');
@@ -37,7 +38,7 @@ export function ReportsPage() {
         ))}
       </div>
 
-      {tab === 'broadcast-log' && <ComingSoon page="Broadcast Log" />}
+      {tab === 'broadcast-log' && <BroadcastLogTab />}
       {tab === 'campaigns' && <ComingSoon page="Campaign Reports" />}
       {tab === 'recordings' && <RecordingsTab />}
     </div>

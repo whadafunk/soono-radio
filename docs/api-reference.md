@@ -414,3 +414,22 @@ Inspect certificate details.
 
 ### `DELETE /certificates/:name`
 Remove certificate file.
+
+---
+
+## Reports — Broadcast Log
+
+Design: `docs/reports-broadcast-log-design.md`. Lists plays that are confirmed
+as having gone to air (`play_history.confirmed`), from 15 July 2026 on.
+
+### `GET /reports/broadcast-log`
+Query: `from`, `to` (`YYYY-MM-DDTHH:mm`, station time; start included, end
+excluded; at most 366 days), `types` (comma-separated media categories, empty =
+all), `customer_id`, `campaign_id`, `hide_aborted` (`true`/`false`), `page`,
+`page_size` (default 100, max 500).
+Returns `{ rows, total, by_type, deleted, page, page_size }`. `400` with
+`{ error }` for a bad range, `{ errors }` for a malformed query.
+
+### `GET /reports/broadcast-log.csv`
+Same filters, every play in the range (no paging). Romanian headers and
+values, `;`-separated, UTF-8 with a byte-order mark.
