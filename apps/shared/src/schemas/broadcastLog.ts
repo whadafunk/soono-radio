@@ -58,6 +58,9 @@ export const BroadcastLogQuerySchema = z.object({
     .transform((v) => (v == null || v === '' ? [] : v.split(',')))
     .refine((list) => list.every(isCategory), 'Unknown type')
     .transform((list) => list as MediaCategory[]),
+  // Text to find in the title, artist, file name, customer or campaign,
+  // ignoring case and Romanian diacritics. Empty = no search.
+  q: z.string().trim().max(100, 'At most 100 characters').optional().transform((v) => (v ? v : undefined)),
   customer_id: OptionalId,
   campaign_id: OptionalId,
   hide_aborted: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),

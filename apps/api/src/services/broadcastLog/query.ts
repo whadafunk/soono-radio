@@ -1,8 +1,9 @@
-import { and, asc, eq, gte, inArray, lt, sql, type SQL } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, lt, or, sql, type AnyColumn, type SQL } from 'drizzle-orm';
 import type { BroadcastLogRow, MediaCategory } from '@soono/shared';
 import { db } from '../../db/index.js';
 import { campaigns, customers, media, playHistory } from '../../db/schema.js';
 import { toLogRow } from './rows.js';
+import { FOLD_SQL, likePattern } from './search.js';
 
 // Reports → Broadcast Log (docs/reports-broadcast-log-design.md). The one
 // place that decides which plays are in the report — the page and the CSV
@@ -14,7 +15,16 @@ export interface BroadcastLogFilter {
   types: MediaCategory[]; // empty = every type, deleted clips included
   customerId?: number;
   campaignId?: number;
+  search?: string; // found in title, artist, file name, customer or campaign
   hideAborted: boolean;
+}
+
+// The text columns a search looks in. The file name is there because it is
+// what the report shows when a clip has no title.
+const SEARCHED: AnyColumn[] = [media.title, media.artist, media.original_filename, customers.name, campaigns.name];
+
+function matches(column: AnyColumn, pattern: string): SQL {
+  return sql`${sql.raw(FOLD_SQL.before)}${column}${sql.raw(FOLD_SQL.after)} LIKE ${pattern} ESCAPE '\\'`;
 }
 
 function where(f: BroadcastLogFilter): SQL | undefined {
@@ -28,6 +38,7 @@ function where(f: BroadcastLogFilter): SQL | undefined {
     f.types.length > 0 ? inArray(media.category, f.types) : undefined,
     f.customerId != null ? eq(campaigns.customer_id, f.customerId) : undefined,
     f.campaignId != null ? eq(playHistory.campaign_id, f.campaignId) : undefined,
+    f.search ? or(...SEARCHED.map((column) => matches(column, likePattern(f.search ?? '')))) : undefined,
   );
 }
 
@@ -73,6 +84,7 @@ export async function summariseBroadcastLog(f: BroadcastLogFilter): Promise<Broa
     .from(playHistory)
     .leftJoin(media, eq(media.id, playHistory.media_id))
     .leftJoin(campaigns, eq(campaigns.id, playHistory.campaign_id))
+    .leftJoin(customers, eq(customers.id, campaigns.customer_id))
     .where(where(f))
     .groupBy(media.category);
   const summary: BroadcastLogSummary = { total: 0, byType: {}, deleted: 0 };

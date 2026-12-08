@@ -425,7 +425,9 @@ as having gone to air (`play_history.confirmed`), from 15 July 2026 on.
 ### `GET /reports/broadcast-log`
 Query: `from`, `to` (`YYYY-MM-DDTHH:mm`, station time; start included, end
 excluded; at most 366 days), `types` (comma-separated media categories, empty =
-all), `customer_id`, `campaign_id`, `hide_aborted` (`true`/`false`), `page`,
+all), `q` (text found in title, artist, file name, customer or campaign;
+case and Romanian diacritics ignored; max 100 characters), `customer_id`,
+`campaign_id`, `hide_aborted` (`true`/`false`), `page`,
 `page_size` (default 100, max 500).
 Returns `{ rows, total, by_type, deleted, page, page_size }`. `400` with
 `{ error }` for a bad range, `{ errors }` for a malformed query.

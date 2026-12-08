@@ -32,6 +32,7 @@ function parseQuery(raw: unknown): Parsed {
       types: parsed.data.types,
       customerId: parsed.data.customer_id,
       campaignId: parsed.data.campaign_id,
+      search: parsed.data.q,
       hideAborted: parsed.data.hide_aborted,
     },
   };

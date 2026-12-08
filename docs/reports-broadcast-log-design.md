@@ -18,6 +18,13 @@ belongs to the Logs section and stays there.
   09.03 23:59:59. Defaults: today 00:00 → now.
 - Everything that aired: music, spots, promos, jingles, beds, recordings, and show/segment envelopes (openers and closers).
 - Filters: type, customer, campaign, plus the range.
+- Search: text found in the title, artist, file name, customer or campaign,
+  ignoring case and Romanian diacritics ("stefan banica" finds "Ștefan Bănică").
+- The report is generated on purpose: filters are sent only when **Generate
+  report** is pressed (or Enter in a field). The table and the CSV are always
+  the generated report; after a filter change the old report is dimmed and
+  Export is disabled until it is generated again. Opening the tab generates
+  today's report. Paging stays immediate.
 - CSV export of exactly what the filters select. The CSV is in Romanian (headers and values); the screen is in English like the rest of the app.
 - Click a row to expand it inline: clip details, a play button, and a link to the
   item in the library.
